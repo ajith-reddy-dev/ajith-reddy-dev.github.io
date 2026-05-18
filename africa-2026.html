@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Africa 2026: The Big Choice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-1: #0a0e27;
+    --bg-2: #1a1a3e;
+    --bg-3: #2a1a4e;
+    --text: #f5f0e8;
+    --muted: #b8b3a8;
+    --orange: #f4a261;
+    --orange-dark: #e76f51;
+    --green: #52b788;
+    --green-dark: #2d6a4f;
+    --gold: #e9c46a;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    background-attachment: fixed;
+  }
+
+  /* Subtle starfield */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 80% 20%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(2px 2px at 30% 80%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 90% 60%, rgba(255,255,255,0.5), transparent);
+    background-size: 100% 100%;
+    pointer-events: none;
+    opacity: 0.6;
+    z-index: 0;
+  }
+
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 5vh 6vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(40px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    overflow-y: auto;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  h1, h2, h3 {
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  h1 { font-size: clamp(2.5rem, 6vw, 5rem); }
+  h2 { font-size: clamp(1.8rem, 4vw, 3rem); margin-bottom: 1.5rem; }
+  h3 { font-size: clamp(1.2rem, 2.2vw, 1.7rem); margin-bottom: 0.75rem; }
+
+  p, li { font-size: clamp(0.95rem, 1.5vw, 1.15rem); line-height: 1.6; }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.25em;
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .subtitle {
+    font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+    color: var(--muted);
+    margin-top: 1.25rem;
+  }
+
+  .versus {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1.5rem;
+    align-items: stretch;
+    margin-top: 1.5rem;
+  }
+
+  .card {
+    border-radius: 20px;
+    padding: 1.75rem 1.75rem 1.75rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+  }
+
+  .card.nam {
+    border-color: rgba(244,162,97,0.5);
+    background: linear-gradient(180deg, rgba(244,162,97,0.15), rgba(244,162,97,0.04));
+  }
+
+  .card.uga {
+    border-color: rgba(82,183,136,0.5);
+    background: linear-gradient(180deg, rgba(82,183,136,0.15), rgba(82,183,136,0.04));
+  }
+
+  .flag-row {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .card.nam h3 { color: var(--orange); }
+  .card.uga h3 { color: var(--green); }
+
+  .vs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 800;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 20px rgba(233,196,106,0.4);
+  }
+
+  ul.clean { list-style: none; }
+  ul.clean li {
+    margin: 0.55rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+  }
+  ul.clean li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-weight: bold;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    font-size: clamp(0.85rem, 1.3vw, 1rem);
+  }
+
+  .score-grid > div {
+    padding: 0.7rem 1rem;
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+  }
+
+  .score-grid .header {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.8em;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    background: transparent;
+    justify-content: center;
+  }
+  .score-grid .header:first-child { justify-content: flex-start; }
+
+  .score-grid .center { justify-content: center; }
+
+  .winner-orange { background: rgba(244,162,97,0.2) !important; border: 1px solid rgba(244,162,97,0.6); color: var(--orange); font-weight: 600; }
+  .winner-green { background: rgba(82,183,136,0.2) !important; border: 1px solid rgba(82,183,136,0.6); color: var(--green); font-weight: 600; }
+  .winner-tie { background: rgba(233,196,106,0.12) !important; border: 1px solid rgba(233,196,106,0.4); color: var(--gold); }
+
+  .score-grid > .total-label {
+    font-weight: 700;
+    font-size: 1.05em;
+    color: var(--gold);
+    background: rgba(233,196,106,0.1) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+    z-index: 100;
+  }
+
+  .btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--text);
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.18); transform: translateY(-2px); }
+
+  .progress-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--gold), var(--green));
+    transition: width 0.4s ease;
+    z-index: 100;
+    box-shadow: 0 0 10px rgba(233,196,106,0.5);
+  }
+
+  .slide-num {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    z-index: 100;
+  }
+
+  .cover {
+    text-align: center;
+    align-items: center;
+  }
+  .cover h1 {
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    background: linear-gradient(135deg, var(--orange), var(--gold), var(--green));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  .cover .subtitle { font-style: italic; max-width: 700px; }
+  .cover .hint {
+    margin-top: 4rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .emoji-row {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin: 1.5rem 0;
+    letter-spacing: 0.5rem;
+  }
+
+  .vote-buttons {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .vote-btn {
+    padding: 1.5rem 2rem;
+    border-radius: 16px;
+    border: 2px solid;
+    background: rgba(255,255,255,0.04);
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: all 0.3s;
+    min-width: 280px;
+  }
+
+  .vote-btn.nam { border-color: var(--orange); }
+  .vote-btn.nam:hover { background: rgba(244,162,97,0.2); transform: scale(1.05); box-shadow: 0 10px 30px rgba(244,162,97,0.3); }
+  .vote-btn.uga { border-color: var(--green); }
+  .vote-btn.uga:hover { background: rgba(82,183,136,0.2); transform: scale(1.05); box-shadow: 0 10px 30px rgba(82,183,136,0.3); }
+
+  .vote-result {
+    margin-top: 2rem;
+    font-size: 1.3rem;
+    font-family: 'Outfit', sans-serif;
+    color: var(--gold);
+    min-height: 2rem;
+    transition: opacity 0.3s;
+  }
+
+  .final-score {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 1rem;
+  }
+  .score-block {
+    text-align: center;
+    padding: 1.75rem;
+    border-radius: 20px;
+    border: 2px solid;
+  }
+  .score-block.nam { border-color: var(--orange); background: rgba(244,162,97,0.08); }
+  .score-block.uga { border-color: var(--green); background: rgba(82,183,136,0.08); }
+  .score-number {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(4rem, 9vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    margin: 0.5rem 0;
+  }
+  .score-block.nam .score-number { color: var(--orange); }
+  .score-block.uga .score-number { color: var(--green); }
+
+  .big-money {
+    font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    margin: 0.5rem 0;
+  }
+
+  .moment-quote {
+    font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+    line-height: 1.7;
+    margin: 1rem 0;
+    font-style: italic;
+  }
+
+  @media (max-width: 768px) {
+    .versus { grid-template-columns: 1fr; }
+    .vs { padding: 0.5rem 0; }
+    .slide { padding: 3vh 5vw; }
+    .controls { bottom: 10px; right: 10px; }
+    .final-score { grid-template-columns: 1fr; }
+    .vote-buttons { flex-direction: column; align-items: center; }
+    .score-grid { grid-template-columns: 1.5fr 1fr 1fr; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- 1: Cover -->
+  <section class="slide cover active">
+    <div class="eyebrow">August 2026 &middot; 4&ndash;5 weeks</div>
+    <h1>Africa:<br>The Big Choice</h1>
+    <div class="emoji-row">&#127757; &#128666; &#9978; &#129421;</div>
+    <p class="subtitle">Two routes. One rooftop tent.<br>One unforgettable trip we have to pick.</p>
+    <p class="hint">Press &rarr; or Space to start</p>
+  </section>
+
+  <!-- 2: The Brief -->
+  <section class="slide">
+    <div class="eyebrow">The Brief</div>
+    <h2>What we already know we want</h2>
+    <ul class="clean" style="font-size: clamp(1.05rem, 1.8vw, 1.35rem); margin-top: 1rem; max-width: 800px;">
+      <li>4&ndash;5 weeks of August 2026 &mdash; sun, dust, freedom</li>
+      <li>Self-drive 4&times;4 with a rooftop tent on top &#128666;&#9978;</li>
+      <li>Flying out of Amsterdam or Vienna</li>
+      <li>&#127470;&#127475; Indian + Dutch licence (him) &middot; &#127465;&#127466; German + German licence (her)</li>
+    </ul>
+    <p class="subtitle" style="margin-top: 2rem;">Only one question left: <strong style="color: var(--gold);">where</strong>.</p>
+  </section>
+
+  <!-- 3: Meet the contenders -->
+  <section class="slide">
+    <div class="eyebrow">The Contenders</div>
+    <h2>Meet the finalists &#129351;</h2>
+    <div class="versus">
+      <div class="card nam">
+        <div class="flag-row">&#127475;&#127462; &#127463;&#127484;</div>
+        <h3>Namibia + Botswana</h3>
+        <p>Red dunes, salt pans, the Okavango Delta, elephants by the thousand, and gravel roads to the horizon.</p>
+        <p style="margin-top: 1rem;"><em>"Basically madagaskar level Animals"</em></p>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <div class="flag-row">&#127482;&#127468; &#127479;&#127484;</div>
+        <h3>Uganda + Rwanda</h3>
+        <p>Mountain gorillas, chimps, lush green hills, the Nile, maybe tree-climbing lions ?, and volcano craters.</p>
+        <p style="margin-top: 1rem;"><em>"The Pearl of Africa."</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4: Self-drive vibes -->
+  <section class="slide">
+    <div class="eyebrow">Round 1</div>
+    <h2>&#128666; Self-Drive Vibes</h2>
+    <div class="versus">
+      <div class="card nam">
+        <h3>&#127475;&#127462;&#127463;&#127484; Nam + Bots</h3>
+        <ul class="clean">
+          <li>Built for self-drive &mdash; biggest 4&times;4 rental scene in Africa</li>
+          <li>Namibia: smooth graded gravel, GPS works perfectly</li>
+          <li>Botswana: real soft-sand 4&times;4 (Moremi, Kalahari) &mdash; the fun kind</li>
+          <li>Both drive on the LEFT</li>
+          <li>Thousands of dedicated camps with hot showers &amp; braai pits</li>
+        </ul>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>&#127482;&#127468;&#127479;&#127484; Uga + Rwa</h3>
+        <ul class="clean">
+          <li>Doable, but rare &mdash; most travellers hire a driver</li>
+          <li>Mixed tarmac/dirt, slower, busier</li>
+          <li>Boda-bodas, livestock, pedestrians everywhere</li>
+          <li>Uganda LEFT, Rwanda RIGHT &mdash; the switch is real</li>
+          <li>Few proper campsites &mdash; lodges fill the gap</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5: Weather -->
+  <section class="slide">
+    <div class="eyebrow">Round 2</div>
+    <h2>&#9728;&#65039; The August Weather Report</h2>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots</h3>
+        <ul class="clean">
+          <li>Peak dry season &mdash; basically perfect</li>
+          <li>Wildlife concentrates at water = legendary game viewing</li>
+          <li>Cold desert nights (0&deg;C at Sossusvlei) &mdash; bring real sleeping bags</li>
+          <li>Zero rain. Almost zero mosquitos.</li>
+        </ul>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Uga + Rwa</h3>
+        <ul class="clean">
+          <li>Also dry season &mdash; comfy 18&ndash;25&deg;C all day</li>
+          <li>Gorilla trails much less muddy than wet months</li>
+          <li>Higher humidity, more bugs</li>
+          <li>Malaria zone &mdash; prophylaxis the whole trip</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6: Wildlife -->
+  <section class="slide">
+    <div class="eyebrow">Round 3</div>
+    <h2>&#129409; The Wildlife Lineup</h2>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots</h3>
+        <ul class="clean">
+          <li>Etosha NP: lions, rhinos, giraffes at waterholes</li>
+          <li>Chobe: ~50,000 elephants in one park &#128024;</li>
+          <li>Okavango Delta: leopards, wild dogs, hippos by mokoro</li>
+          <li>Damaraland: desert-adapted elephants &amp; rhinos</li>
+          <li>The Big Five &mdash; yes, all of them</li>
+        </ul>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Uga + Rwa</h3>
+        <ul class="clean">
+          <li>Mountain gorillas &#129421; (Bwindi / Volcanoes)</li>
+          <li>Chimpanzees &#128018; (Kibale tracking)</li>
+          <li>Queen Elizabeth NP: tree-climbing lions, hippo channels</li>
+          <li>Murchison Falls: huge crocs, river safari, the Nile</li>
+          <li>Fewer big cats &middot; rhinos only at sanctuaries</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7: The bucket-list moment -->
+  <section class="slide">
+    <div class="eyebrow">Round 4</div>
+    <h2>&#10024; The Bucket-List Moment</h2>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots' "moment"</h3>
+        <p class="moment-quote">Sunrise on a 300m red dune at Sossusvlei. The Delta from a bush plane. A leopard on a kill, alone with you in Moremi.</p>
+        <p><em style="color: var(--orange);">Many "wow"s spread across weeks.</em></p>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Uga + Rwa's "moment"</h3>
+        <p class="moment-quote">One hour. 5 metres from a silverback gorilla in dripping bamboo forest. He looks at you. You forget to breathe.</p>
+        <p><em style="color: var(--green);">One concentrated, unforgettable hour.</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8: Camping reality -->
+  <section class="slide">
+    <div class="eyebrow">Round 5</div>
+    <h2>&#9978; Camping Reality Check</h2>
+    <p style="margin-bottom: 0.5rem;">Rooftop tent every night for 30+ days is a long stretch. The honest truth:</p>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots</h3>
+        <ul class="clean">
+          <li>Dry, cool, dust &gt; mud</li>
+          <li>World-class campsites: hot showers, braai pits, swimming pools</li>
+          <li>Wild bush camps under the Milky Way</li>
+          <li>Bug-light. Star-heavy. Romantic AF.</li>
+          <li>4&ndash;5 weeks of camping = totally feasible</li>
+        </ul>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Uga + Rwa</h3>
+        <ul class="clean">
+          <li>Humid, mosquito-y, occasionally wet</li>
+          <li>Far fewer self-drive campsites</li>
+          <li>Lodges fill the gap (which kind of defeats the rooftop point)</li>
+          <li>Romantic in a different, sweatier way</li>
+          <li>Pure camping for 4&ndash;5 weeks = much harder</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9: Time fit -->
+  <section class="slide">
+    <div class="eyebrow">Round 6</div>
+    <h2>&#9203; Does 4&ndash;5 weeks fit?</h2>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots</h3>
+        <p style="font-size: 1.3rem;"><strong style="color: var(--orange);">The sweet spot &#9989;</strong></p>
+        <p style="margin-top: 1rem;">Most people do 3 weeks and feel rushed. With 4&ndash;5 we can do Namibia properly, cross via Caprivi to Botswana, and not flog the truck.</p>
+        <p style="margin-top: 1rem; color: var(--gold);"><strong>~3,500&ndash;5,000 km total</strong></p>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Uga + Rwa</h3>
+        <p style="font-size: 1.3rem;"><strong style="color: var(--green);">On the long side &#9888;&#65039;</strong></p>
+        <p style="margin-top: 1rem;">Classic loop is 2.5&ndash;3 weeks. 4&ndash;5 means padding with lodge days or adding Kenya / Tanzania.</p>
+        <p style="margin-top: 1rem; color: var(--gold);"><strong>~2,000&ndash;3,000 km total</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10: Paperwork -->
+  <section class="slide">
+    <div class="eyebrow">Round 7</div>
+    <h2>&#128221; The Paperwork</h2>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots</h3>
+        <ul class="clean">
+          <li>&#127470;&#127475; Indian: Namibia eVisa / VOA &middot; Botswana eVisa</li>
+          <li>&#127465;&#127466; German: visa-free in both</li>
+          <li>International Driving Permits for both of us</li>
+          <li>Cross-border vehicle papers (rental sorts it out)</li>
+        </ul>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Uga + Rwa</h3>
+        <ul class="clean">
+          <li>&#127470;&#127475; Indian: East African Visa $100 (UG+RW+KE, 90 days)</li>
+          <li>&#127465;&#127466; German: eVisa or VOA, easy</li>
+          <li>Yellow fever certificate required for entry</li>
+          <li>Gorilla permits to be booked months ahead</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11: Money -->
+  <section class="slide">
+    <div class="eyebrow">Round 8</div>
+    <h2>&#128184; The Money Talk</h2>
+    <p style="margin-bottom: 0.5rem;">Rough total for two of us, all-in (flights + vehicle + fuel + camps + fees):</p>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots</h3>
+        <p class="big-money" style="color: var(--orange);">&euro;8,000&ndash;12,000</p>
+        <ul class="clean" style="margin-top: 0.5rem;">
+          <li>4&times;4 with rooftop kit: &euro;110&ndash;180/day</li>
+          <li>Campsites: &euro;15&ndash;40/night</li>
+          <li>Botswana park fees can sting</li>
+        </ul>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Uga + Rwa</h3>
+        <p class="big-money" style="color: var(--green);">&euro;8,000&ndash;11,000 + 800 (gorilla hike)</p>
+        <ul class="clean" style="margin-top: 0.5rem;">
+          <li>4&times;4: &euro;80&ndash;120/day</li>
+          <li>Gorilla permits: $800 UG / $1,500 RW per person</li>
+          <li>One hour with gorillas costs more than a week of camping</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12: Flights -->
+  <section class="slide">
+    <div class="eyebrow">Round 9</div>
+    <h2>&#9992;&#65039; Getting There</h2>
+    <div class="versus">
+      <div class="card nam">
+        <h3>From AMS / VIE</h3>
+        <ul class="clean">
+          <li>AMS &rarr; Windhoek (WDH): KLM direct ~3&times;/wk</li>
+          <li>Otherwise via FRA, DOH, or ADD</li>
+          <li>Smart move: fly into WDH, out of MUB or JNB</li>
+          <li>~12&ndash;16 hrs total travel</li>
+        </ul>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>From AMS / VIE</h3>
+        <ul class="clean">
+          <li>AMS &rarr; Entebbe (EBB) or Kigali (KGL)</li>
+          <li>Connect via DOH, IST, ADD or KGL</li>
+          <li>Smart move: fly into one, out of the other</li>
+          <li>~12&ndash;14 hrs total travel</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+    <!-- 13: Now or Later -->
+  <section class="slide">
+    <div class="eyebrow">Round 10</div>
+    <h2>&#8986; After your 2 years in Mac & Cheese ?</h2>
+    <p style="margin-bottom: 0.5rem;">Can we do it after 🍔 ?</p>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots ?</h3>
+        <p>Can doable in 3-4 years in luxery way. Still spectacular.</p>
+        <p style="margin-top: 1rem; color: var(--orange);"><strong>Difficulty curve: gentle</strong></p>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Uga + Rwa</h3>
+        <p>Have a Adult 💸💸 money to spend and get most out of it like gorilla 🦍 Trekking</p>
+        <p style="margin-top: 1rem; color: var(--green);"><strong>Difficulty curve: steeper every year</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13: Now or Later -->
+  <section class="slide">
+    <div class="eyebrow">Round 11</div>
+    <h2>&#8986; Now or Later?</h2>
+    <p style="margin-bottom: 0.5rem;">Which trip is harder if we wait 10 years?</p>
+    <div class="versus">
+      <div class="card nam">
+        <h3>Nam + Bots ?</h3>
+        <p>Medium. The roads aren't going anywhere. Trade rooftop tents for lodges. Maybe a slightly shorter trip. Still spectacular.</p>
+        <p style="margin-top: 1rem; color: var(--orange);"><strong>Difficulty curve: gentle</strong></p>
+      </div>
+      <div class="vs">VS</div>
+      <div class="card uga">
+        <h3>Gorillas in our 40s?</h3>
+        <p>The trek is 2&ndash;8 hrs at 2,500m through mud and bamboo. Permits get more expensive every year (Rwanda: $750 &rarr; $1,500 in a decade).</p>
+        <p style="margin-top: 1rem; color: var(--green);"><strong>Difficulty curve: steeper every year</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Round 12: Price Breakdown -->
+  <section class="slide">
+    <div class="eyebrow">Round 12</div>
+    <h2>&#128176; The Detailed Damage</h2>
+    <p style="margin-bottom: 0.5rem; color: var(--muted); font-size: 0.95rem;">For the two of us &middot; 30-day baseline &middot; assumes &euro;1,300 pp flights &middot; all in EUR</p>
+    <div class="score-grid">
+      <div class="header">Item</div>
+      <div class="header">&#127475;&#127462;&#127463;&#127484;</div>
+      <div class="header">&#127482;&#127468;&#127479;&#127484;</div>
+
+      <div>Flights (couple)</div>
+      <div class="center">2,600</div>
+      <div class="center">2,600</div>
+
+      <div>4&times;4 + rooftop tent kit</div>
+      <div class="center">3,900</div>
+      <div class="center">3,000</div>
+
+      <div>Fuel</div>
+      <div class="center">700</div>
+      <div class="center">500</div>
+
+      <div>Camps / lodging</div>
+      <div class="center">900</div>
+      <div class="center">1,400</div>
+
+      <div>Park fees + permits</div>
+      <div class="center">800</div>
+      <div class="center">350</div>
+
+      <div>Gorilla permits (1 trek pp, UG)</div>
+      <div class="center">&mdash;</div>
+      <div class="center">1,500</div>
+
+      <div>Activities (mokoro / chimps / cruises)</div>
+      <div class="center">450</div>
+      <div class="center">500</div>
+
+      <div>Food &amp; drinks</div>
+      <div class="center">1,000</div>
+      <div class="center">800</div>
+
+      <div>Insurance + visas + IDPs + meds</div>
+      <div class="center">1,050</div>
+      <div class="center">1,350</div>
+
+      <div class="total-label">Total &mdash; 30 days</div>
+      <div class="winner-orange center">&euro;11,400</div>
+      <div class="winner-green center">&euro;12,000</div>
+
+      <div class="total-label">Total &mdash; 35 days</div>
+      <div class="winner-orange center">&euro;12,800</div>
+      <div class="winner-green center">&euro;13,300</div>
+    </div>
+    <p style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--muted);">+ &euro;1,200 if we add gorillas in Rwanda &middot; Botswana parks the priciest extras &middot; Malarone for 5 wks &asymp; &euro;350</p>
+  </section>
+
+  <!-- 14: Wild Cards -->
+  <section class="slide">
+    <div class="eyebrow">Wild Cards</div>
+    <h2>&#127183; Sneaky Alternatives</h2>
+    <p style="margin-bottom: 0.5rem;">Things that don't fit neatly into A vs B:</p>
+    <ul class="clean" style="font-size: 1.1rem; max-width: 900px;">
+      <li><strong>Namibia ALONE for 5 weeks</strong> &mdash; go deep into Kaokoveld, Skeleton Coast, Caprivi. Slower, no border faff.</li>
+      <li><strong>Botswana + Zambia + Zim</strong> &mdash; Vic Falls bonus + insane wildlife density.</li>
+      <li><strong>Uganda + Kenya</strong> instead of UG+RW &mdash; gorillas + Masai Mara migration. August is peak migration. &#128003;</li>
+      <li><strong>The split:</strong> 3 weeks of Nam+Bots now + a separate gorilla trip later in life.</li>
+    </ul>
+    <p class="subtitle" style="margin-top: 1.5rem;">Are any of these tempting, or are we sticking to the original two?</p>
+  </section>
+
+  <!-- 15: Scorecard -->
+  <section class="slide">
+    <div class="eyebrow">The Scorecard</div>
+    <h2>&#127942; Round-by-Round</h2>
+    <div class="score-grid">
+      <div class="header">Category</div>
+      <div class="header">&#127475;&#127462;&#127463;&#127484;</div>
+      <div class="header">&#127482;&#127468;&#127479;&#127484;</div>
+
+      <div>Self-drive friendliness</div>
+      <div class="winner-orange center">&#10004; Wins</div>
+      <div class="center"></div>
+
+      <div>August weather</div>
+      <div class="winner-tie center">Tie</div>
+      <div class="winner-tie center">Tie</div>
+
+      <div>Wildlife volume &amp; variety</div>
+      <div class="winner-orange center">&#10004; Wins</div>
+      <div class="center"></div>
+
+      <div>Once-in-a-lifetime moment</div>
+      <div class="center"></div>
+      <div class="winner-green center">&#10004; Wins</div>
+
+      <div>Camping comfort (4&ndash;5 wks)</div>
+      <div class="winner-orange center">&#10004; Wins</div>
+      <div class="center"></div>
+
+      <div>Fits the time we have</div>
+      <div class="winner-orange center">&#10004; Wins</div>
+      <div class="center"></div>
+
+      <div>Budget</div>
+      <div class="winner-tie center">Tie</div>
+      <div class="winner-tie center">Tie</div>
+
+      <div>Harder to do later in life</div>
+      <div class="center"></div>
+      <div class="winner-green center">&#10004; Wins</div>
+    </div>
+  </section>
+
+  <!-- 16: Final score -->
+  <section class="slide">
+    <div class="eyebrow">By the numbers</div>
+    <h2>The Logical Verdict</h2>
+    <div class="final-score">
+      <div class="score-block nam">
+        <h3 style="color: var(--orange);">Namibia + Botswana</h3>
+        <div class="score-number">5</div>
+        <p>category wins</p>
+        <p style="margin-top: 1rem; color: var(--muted); font-size: 0.95rem;">"This is the textbook self-drive overland trip &mdash; and we have the perfect time window for it."</p>
+      </div>
+      <div class="score-block uga">
+        <h3 style="color: var(--green);">Uganda + Rwanda</h3>
+        <div class="score-number">2</div>
+        <p>category wins</p>
+        <p style="margin-top: 1rem; color: var(--muted); font-size: 0.95rem;">"But the wins it has are unique experiences that get harder every year."</p>
+      </div>
+    </div>
+    <p class="subtitle" style="text-align: center; margin-top: 1.5rem;">Logic says Nam+Bots. Heart might say gorillas. Both are valid &#128156;</p>
+  </section>
+
+  <!-- 17: Discussion -->
+  <section class="slide">
+    <div class="eyebrow">For us to talk through</div>
+    <h2>&#129300; The Real Questions</h2>
+    <ul class="clean" style="font-size: 1.1rem; max-width: 900px;">
+      <li>Do gorillas <em>have</em> to be on this trip, or can they be a separate adventure?</li>
+      <li>One massive landscape epic, or a more concentrated wildlife encounter?</li>
+      <li>Are we 100% on rooftop tents the whole time, or open to lodge nights?</li>
+      <li>How do we feel about deep-sand 4&times;4 driving &mdash; fun or stressful?</li>
+      <li>Which one excites <em>you</em> more when you imagine telling our friends about it?</li>
+    </ul>
+  </section>
+
+  <!-- 18: Vote -->
+  <section class="slide" style="text-align:center; align-items: center;">
+    <div class="eyebrow">Time to choose</div>
+    <h2>So... which one wins your heart?</h2>
+    <div class="vote-buttons">
+      <button class="vote-btn nam" onclick="vote('nam')">&#127475;&#127462;&#127463;&#127484;<br>Namibia + Botswana</button>
+      <button class="vote-btn uga" onclick="vote('uga')">&#127482;&#127468;&#127479;&#127484;<br>Uganda + Rwanda</button>
+    </div>
+    <div class="vote-result" id="voteResult"></div>
+    <p class="subtitle" style="margin-top: 3rem;">Whichever we pick, it's going to be unforgettable. &#10084;&#65039;</p>
+  </section>
+
+</div>
+
+<div class="controls">
+  <button class="btn" onclick="prev()">&larr; Prev</button>
+  <button class="btn" onclick="next()">Next &rarr;</button>
+</div>
+
+<div class="slide-num" id="slideNum">1 / 19</div>
+<div class="progress-bar" id="progress" style="width: 5.26%"></div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+
+  function show(i) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides[current].classList.add('active');
+    document.getElementById('slideNum').textContent = `${current + 1} / ${slides.length}`;
+    document.getElementById('progress').style.width = `${((current + 1) / slides.length) * 100}%`;
+  }
+
+  function next() { show(current + 1); }
+  function prev() { show(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+
+  // Touch swipe
+  let touchX = null;
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) (dx < 0 ? next() : prev());
+    touchX = null;
+  });
+
+  function vote(choice) {
+    const result = document.getElementById('voteResult');
+    if (choice === 'nam') {
+      result.innerHTML = '\u{1F305} Sand dunes and elephants it is! Let’s book that 4×4. \u{1F698}';
+      result.style.color = 'var(--orange)';
+    } else {
+      result.innerHTML = '\u{1F9A6} Gorillas, here we come. Pack the hiking boots. \u{1F97E}';
+      result.style.color = 'var(--green)';
+    }
+    result.style.opacity = '0';
+    setTimeout(() => { result.style.opacity = '1'; }, 50);
+  }
+</script>
+
+</body>
+</html>
